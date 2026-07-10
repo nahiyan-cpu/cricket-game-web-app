@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRIKEZONE: Season 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            800: '#064e3b',
+                            900: '#022c22',
+                        },
+                        gold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0b0f17;
+            color: #ffffff;
+            user-select: none;
+        }
+        .stadium-blur {
+            backdrop-filter: blur(8px);
+            background-color: rgba(2, 44, 34, 0.85);
+        }
+        /* Custom scrollbar for commentary */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #eab308;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden relative">
+
+    <div id="stadium-bg" class="fixed inset-0 z-0 bg-cover bg-center transition-all duration-700 filter brightness-[0.35]" style="background-image: url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=2000');"></div>
+
+    <header class="fixed top-0 left-0 right-0 z-50 p-4 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent">
+        <div class="flex items-center space-x-2">
+            <span class="text-2xl font-bold tracking-wider text-white">STRIKE<span class="text-gold-500">ZONE</span></span>
+            <span class="bg-gold-500 text-emerald-900 text-xs px-2 py-0.5 rounded-full font-bold">2026</span>
+        </div>
+        
+        <div class="flex items-center space-x-6 bg-black/60 border border-emerald-800/60 px-4 py-2 rounded-xl backdrop-blur-md">
+            <div class="flex items-center space-x-2 border-r border-gray-700 pr-4">
+                <svg class="w-5 h-5 text-gold-500 animate-pulse" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.554-.589 1.448-.589 2.002 0l.207.22 1.343-.805a.5.5 0 00.106-.738l-.134-.143a3.5 3.5 0 00-4.942 0l-.134.143a.5.5 0 00.106.738l1.343.805.21-.22zM11.567 12.582a1.417 1.417 0 01-2.002 0l-.207-.22-1.343.805a.5.5 0 00-.106.738l.134.143a3.5 3.5 0 004.942 0l.134-.143a.5.5 0 00-.106-.738l-1.343-.805-.21.22z"></path><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.184c-.622-.117-1.195-.342-1.676-.662a1 1 0 00-1.1 1.676c.756.497 1.66.821 2.776.927V15a1 1 0 102 0v-.092c1.116-.106 2.02-.43 2.776-.927a1 1 0 10-1.1-1.676c-.48.32-1.054.545-1.676.662V11.78c.622-.117 1.195-.342 1.676-.662C13.398 10.266 14 9.491 14 8.5c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 5.592V5z" clip-rule="evenodd"></path></svg>
+                <span id="global-coins" class="text-gold-400 font-bold tracking-wide">0</span>
+                <span class="text-xs text-gray-400">SC</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button id="audio-toggle-btn" class="text-gray-400 hover:text-gold-500 transition focus:outline-none">
+                    <svg id="play-icon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                    <svg id="pause-icon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                </button>
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest leading-none">BGM Track</span>
+                    <input id="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.3" class="w-20 h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-gold-500 mt-1">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <audio id="bg-music" loop>
+        <source src="https://soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mp3">
+    </audio>
+
+    <main class="w-full max-w-6xl mx-auto px-4 pt-24 pb-12 flex-grow flex items-center justify-center z-10 relative">
+
+        <section id="screen-home" class="w-full text-center space-y-8 animate-fadeIn">
+            <div class="space-y-3">
+                <h2 class="text-sm font-semibold tracking-widest text-gold-500 uppercase">Premium Tactical Cricket Simulation</h2>
+                <h1 class="text-6xl md:text-8xl font-extrabold tracking-tight text-white drop-shadow-md">STRIKE<span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-gold-600">ZONE</span></h1>
+                <p class="text-gray-400 max-w-md mx-auto text-base">Experience statistical precision, psychological player feedback systems, and realistic professional formats.</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 max-w-md mx-auto pt-4">
+                <button onclick="transitionTo('screen-setup')" class="w-full py-4 bg-gradient-to-r from-gold-500 to-gold-600 text-emerald-950 font-bold rounded-xl text-xl shadow-lg shadow-gold-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all tracking-wider uppercase">Quick Match</button>
+                <button onclick="openShop()" class="w-full py-4 bg-emerald-900/80 border-2 border-emerald-700 text-white font-bold rounded-xl text-xl hover:bg-emerald-800 transition-all tracking-wider uppercase backdrop-blur-sm">Stadium Shop</button>
+            </div>
+        </section>
+
+        <section id="screen-setup" class="hidden w-full max-w-3xl stadium-blur border border-emerald-800/80 rounded-2xl p-6 md:p-8 shadow-2xl animate-fadeIn">
+            <h2 class="text-3xl font-bold tracking-tight text-white border-b border-emerald-800/60 pb-3 mb-6 flex items-center justify-between">
+                <span>MATCH CONFIGURATOR</span>
+                <button onclick="transitionTo('screen-home')" class="text-sm font-medium text-gray-400 hover:text-white">&larr; Back</button>
+            </h2>
+
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gold-400 uppercase tracking-widest mb-2">Your Team</label>
+                        <select id="user-team-select" class="w-full bg-emerald-950 border border-emerald-700/60 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 font-semibold text-lg">
+                            <option value="Bangladesh">Bangladesh</option>
+                            <option value="India" selected>India</option>
+                            <option value="Australia">Australia</option>
+                            <option value="England">England</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gold-400 uppercase tracking-widest mb-2">Opponent Team</label>
+                        <select id="ai-team-select" class="w-full bg-emerald-950 border border-emerald-700/60 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-gold-500 font-semibold text-lg">
+                            <option value="Bangladesh" selected>Bangladesh</option>
+                            <option value="India">India</option>
+                            <option value="Australia">Australia</option>
+                            <option value="England">England</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gold-400 uppercase tracking-widest mb-2">Match Format</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" onclick="selectFormat('T20')" id="fmt-T20" class="format-btn p-3 rounded-xl border-2 border-emerald-700 bg-emerald-950 text-center font-bold text-base hover:border-gold-500 transition-all">
+                            T20 <span class="block text-xs font-normal text-gray-400">2 Overs Match</span>
+                        </button>
+                        <button type="button" onclick="selectFormat('ODI')" id="fmt-ODI" class="format-btn p-3 rounded-xl border-2 border-emerald-700 bg-emerald-950 text-center font-bold text-base hover:border-gold-500 transition-all">
+                            ODI <span class="block text-xs font-normal text-gray-400">5 Overs Match</span>
+                        </button>
+                        <button type="button" onclick="selectFormat('TEST')" id="fmt-TEST" class="format-btn p-3 rounded-xl border-2 border-emerald-700 bg-emerald-950 text-center font-bold text-base hover:border-gold-500 transition-all">
+                            TEST <span class="block text-xs font-normal text-gold-400 font-semibold">Unlimited (4 Inns)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gold-400 uppercase tracking-widest mb-2">Match Difficulty Level</label>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button type="button" onclick="selectDifficulty('EASY')" id="diff-EASY" class="diff-btn p-3 rounded-xl border border-gray-700 bg-black/40 text-center font-semibold hover:border-white transition-all text-sm">
+                            Easy Mode
+                        </button>
+                        <button type="button" onclick="selectDifficulty('MEDIUM')" id="diff-MEDIUM" class="diff-btn p-3 rounded-xl border border-gray-700 bg-black/40 text-center font-semibold hover:border-white transition-all text-sm">
+                            Medium Mode
+                        </button>
+                        <button type="button" onclick="selectDifficulty('HARD')" id="diff-HARD" class="diff-btn p-3 rounded-xl border border-gray-700 bg-black/40 text-center font-bold hover:border-red-500 transition-all text-sm text-red-400">
+                            Hard Mode 🔥 <span class="block text-[10px] font-normal text-gray-400">3x Rewards</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startTossPhase()" class="w-full mt-4 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-bold rounded-xl text-xl tracking-wider uppercase shadow-xl transition-all">Proceed to Toss</button>
+            </div>
+        </section>
+
+        <section id="screen-toss" class="hidden w-full max-w-xl stadium-blur border border-emerald-800/80 rounded-2xl p-6 md:p-8 text-center space-y-6 shadow-2xl animate-fadeIn">
+            <div>
+                <h2 class="text-3xl font-bold tracking-tight text-white uppercase">THE LIVE TOSS</h2>
+                <p class="text-sm text-gray-400 mt-1">Captain, make your selection to determine match field settings.</p>
+            </div>
+
+            <div class="py-6 flex justify-center">
+                <div id="visual-coin" class="w-28 h-28 bg-gradient-to-tr from-gold-600 via-gold-400 to-gold-500 rounded-full flex items-center justify-center text-emerald-950 font-black text-2xl shadow-2xl border-4 border-gold-600 transition-transform duration-1000">
+                    CRICKET
+                </div>
+            </div>
+
+            <div id="toss-choice-container" class="grid grid-cols-2 gap-4 max-w-xs mx-auto">
+                <button onclick="executeToss('Heads')" class="py-3 bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/60 rounded-xl font-bold text-lg tracking-wide">HEADS</button>
+                <button onclick="executeToss('Tails')" class="py-3 bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/60 rounded-xl font-bold text-lg tracking-wide">TAILS</button>
+            </div>
+
+            <div id="toss-decision-container" class="hidden space-y-4 max-w-md mx-auto animate-fadeIn">
+                <p id="toss-result-text" class="text-xl font-semibold text-gold-400"></p>
+                <div id="toss-decision-actions" class="grid grid-cols-2 gap-4 pt-2">
+                    <button onclick="chooseTossAction('Bat')" class="py-3 bg-gradient-to-r from-gold-500 to-gold-600 text-emerald-950 font-bold rounded-xl">BAT FIRST</button>
+                    <button onclick="chooseTossAction('Bowl')" class="py-3 bg-emerald-900 text-white font-bold rounded-xl border border-emerald-700">BOWL FIRST</button>
+                </div>
+                <button id="toss-ai-continue" onclick="startMatchGameplay()" class="hidden w-full py-3 bg-gold-500 text-emerald-950 font-bold rounded-xl">Continue to Match</button>
+            </div>
+        </section>
+
+        <section id="screen-gameplay" class="hidden w-full grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fadeIn">
+            <div class="lg:col-span-2 space-y-6">
+                
+                <div class="stadium-blur border border-emerald-800/80 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-gold-500 text-emerald-950 font-black px-4 py-1 text-xs rounded-bl-xl tracking-widest uppercase shadow-md">
+                        <span id="scoreboard-format">T20</span> - <span id="scoreboard-difficulty">MED</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-emerald-800/60 pb-4 mb-4">
+                        <div>
+                            <h3 id="scoreboard-team-names" class="text-xl font-bold tracking-wide text-white">INDIA vs BANGLADESH</h3>
+                            <p id="scoreboard-test-details" class="text-xs text-gold-400 font-semibold uppercase tracking-wider mt-0.5 hidden">Day 1 | Session 1 | Innings 1/4</p>
+                            <p id="scoreboard-target-text" class="text-xs text-gray-400 mt-0.5 font-medium">Target: Calculating...</p>
+                        </div>
+                        <div class="text-left sm:text-right mt-3 sm:mt-0">
+                            <div class="text-4xl font-black text-white tracking-tight">
+                                <span id="sb-runs">0</span>/<span id="sb-wickets">0</span>
+                            </div>
+                            <div class="text-sm text-gray-400 font-bold tracking-wide">
+                                Overs: <span id="sb-overs" class="text-white">0.0</span> / <span id="sb-max-overs">2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm pt-1">
+                        <div class="bg-black/30 p-3 rounded-xl space-y-2 border border-emerald-900/40">
+                            <div class="flex justify-between items-center text-xs font-bold text-gray-400 tracking-wider">
+                                <span>BATSMEN</span>
+                                <span>R (B)</span>
+                            </div>
+                            <div id="sb-striker-row" class="flex justify-between text-gold-400 font-bold">
+                                <span><span id="sb-striker-name">Batsman 1</span>*</span>
+                                <span><span id="sb-striker-runs">0</span>(<span id="sb-striker-balls">0</span>)</span>
+                            </div>
+                            <div class="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
+                                <div id="sb-striker-conf-bar" class="bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 h-full w-1/2 transition-all duration-300"></div>
+                            </div>
+                            <div id="sb-nonstriker-row" class="flex justify-between text-white font-medium opacity-70">
+                                <span id="sb-nonstriker-name">Batsman 2</span>
+                                <span><span id="sb-nonstriker-runs">0</span>(<span id="sb-nonstriker-balls">0</span>)</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/30 p-3 rounded-xl flex flex-col justify-between border border-emerald-900/40">
+                            <div class="flex justify-between items-center text-xs font-bold text-gray-400 tracking-wider mb-1">
+                                <span>CURRENT BOWLER</span>
+                                <span>O - M - R - W</span>
+                            </div>
+                            <div class="flex justify-between text-white font-bold text-base">
+                                <span id="sb-bowler-name" class="text-emerald-400">Bowler</span>
+                                <span id="sb-bowler-stats" class="tracking-wide">0 - 0 - 0 - 0</span>
+                            </div>
+                            <div class="flex items-center space-x-1 mt-2 overflow-x-auto text-[10px]" id="current-over-balls">
+                                </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stadium-blur border border-emerald-800/80 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="text-center">
+                        <span id="gameplay-role-badge" class="px-4 py-1 bg-emerald-950 text-gold-400 font-bold tracking-widest text-xs rounded-full border border-emerald-800 uppercase">Your Turn: Batting</span>
+                        <h4 class="text-lg font-bold text-white mt-2">Select Your Shot Pacing / Delivery Strategy</h4>
+                    </div>
+
+                    <div id="batting-controls" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="playDelivery('defensive')" class="p-4 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 rounded-xl text-center transition group">
+                            <span class="block font-bold text-lg text-white group-hover:text-gold-400">Defensive</span>
+                            <span class="block text-[10px] text-gray-400 mt-1">High safety, low runs risk</span>
+                        </button>
+                        <button onclick="playDelivery('balanced')" class="p-4 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 rounded-xl text-center transition group">
+                            <span class="block font-bold text-lg text-white group-hover:text-gold-400">Balanced</span>
+                            <span class="block text-[10px] text-gray-400 mt-1">Standard stroke play</span>
+                        </button>
+                        <button onclick="playDelivery('aggressive')" class="p-4 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 rounded-xl text-center transition group">
+                            <span class="block font-bold text-lg text-white group-hover:text-gold-400">Aggressive</span>
+                            <span class="block text-[10px] text-gray-400 mt-1">Risk boundaries, high edge chance</span>
+                        </button>
+                        <button onclick="playDelivery('loft')" class="p-4 bg-emerald-950 hover:bg-emerald-900 border border-emerald-800 rounded-xl text-center transition group">
+                            <span class="block font-bold text-lg text-gold-400 group-hover:scale-105 transition">Lofted Hit 🔥</span>
+                            <span class="block text-[10px] text-red-400 mt-1">Maximum boundary/wicket probability</span>
+                        </button>
+                    </div>
+
+                    <div class="pt-2 border-t border-emerald-800/40 flex justify-end">
+                        <button id="sim-ball-btn" onclick="triggerAISimulationBall()" class="hidden px-5 py-2.5 bg-gold-500 hover:bg-gold-600 text-emerald-950 font-bold rounded-xl tracking-wide text-sm transition shadow-md">
+                            Simulate Next Delivery &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1 flex flex-col">
+                <div class="stadium-blur border border-emerald-800/80 rounded-2xl p-4 flex-grow flex flex-col shadow-xl h-[420px] lg:h-auto">
+                    <h3 class="text-xs font-bold tracking-widest text-gold-400 uppercase border-b border-emerald-800/60 pb-2 mb-3">Live Broadcast Commentary</h3>
+                    <div id="commentary-box" class="flex-grow overflow-y-auto space-y-3 pr-1 custom-scroll text-sm">
+                        <div class="text-gray-400 italic">The players are walking out onto the field. Outstanding atmosphere here tonight.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-summary" class="hidden w-full max-w-2xl stadium-blur border border-emerald-800/80 rounded-2xl p-6 md:p-8 text-center space-y-6 shadow-2xl animate-fadeIn">
+            <div>
+                <span class="bg-gold-500 text-emerald-950 text-xs px-3 py-1 rounded-full font-black uppercase tracking-widest">Match Concluded</span>
+                <h2 class="text-4xl font-extrabold text-white uppercase tracking-tight mt-2">MATCH SUMMARY</h2>
+                <h3 id="summary-verdict-text" class="text-xl font-bold text-gold-400 mt-1">India won by 45 runs</h3>
+            </div>
+
+            <div class="bg-black/40 border border-emerald-900/60 rounded-xl p-4 text-left space-y-4 max-w-md mx-auto">
+                <h4 class="text-xs font-bold tracking-wider text-gray-400 uppercase">Final Innings Breakdown</h4>
+                <div id="summary-innings-rows" class="space-y-2">
+                    </div>
+            </div>
+
+            <div class="p-4 bg-emerald-950/80 border border-emerald-700/60 rounded-xl max-w-xs mx-auto text-center">
+                <span class="block text-xs font-bold text-gray-400 tracking-widest uppercase">StrikeCoins Awarded</span>
+                <span id="summary-coins-gained" class="text-3xl font-black text-gold-400">+150</span>
+            </div>
+
+            <div class="pt-4 max-w-sm mx-auto">
+                <button onclick="transitionTo('screen-home')" class="w-full py-3 bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-emerald-950 font-black rounded-xl tracking-wider uppercase shadow-xl transition-all">Return To Hub</button>
+            </div>
+        </section>
+
+        <div id="shop-modal" class="hidden fixed inset-0 z-50 overflow-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4 transition-all duration-300">
+            <div class="stadium-blur border-2 border-emerald-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-6 relative animate-fadeIn">
+                <button onclick="closeShop()" class="absolute top-4 right-4 text-gray-400 hover:text-white font-bold text-xl">&times;</button>
+                
+                <div>
+                    <h2 class="text-3xl font-bold text-white tracking-tight">STADIUM BACKGROUND PRO SHOP</h2>
+                    <p class="text-sm text-gray-400">Unlock premium high-resolution atmospheric themes utilizing your saved StrikeCoins.</p>
+                </div>
+
+                <div id="shop-items-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="w-full text-center py-4 text-xs text-gray-600 font-medium tracking-wide z-10 border-t border-emerald-950/40 bg-black/20">
+        &copy; 2026 STRIKEZONE Engine Corporation. Premium Dynamic Simulation.
+    </footer>
+
+    <script>
+        /*************************************************************************
+         * 1. DATABASE, CONFIGURATIONS & GLOBAL STATE CONTROL
+         *************************************************************************/
+        const SQUADS = {
+            "Bangladesh": ["Shakib Al Hasan", "Najmul Hossain Shanto", "Towhid Hridoy", "Taskin Ahmed", "Mustafizur Rahman", "Litton Das", "Mahmudullah", "Shoriful Islam", "Mehidy Hasan Miraz", "Rishad Hossain", "Tanzid Hasan"],
+            "India": ["Rohit Sharma", "Virat Kohli", "Jasprit Bumrah", "Suryakumar Yadav", "Hardik Pandya", "Rishabh Pant", "Yuzvendra Chahal", "Yashasvi Jaiswal", "Axar Patel", "Kuldeep Yadav", "Arshdeep Singh"],
+            "Australia": ["Travis Head", "Mitchell Marsh", "Glenn Maxwell", "Mitchell Starc", "Pat Cummins", "Josh Hazlewood", "Adam Zampa", "David Warner", "Steve Smith", "Cameron Green", "Alex Carey"],
+            "England": ["Jos Buttler", "Phil Salt", "Harry Brook", "Jonny Bairstow", "Liam Livingstone", "Moeen Ali", "Jofra Archer", "Mark Wood", "Adil Rashid", "Sam Curran", "Reece Topley"]
+        };
+
+        const STADIUMS = [
+            { id: "default", name: "Standard Training Facility", cost: 0, url: "https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=2000" },
+            { id: "mirpur", name: "Mirpur Sher-e-Bangla Floodlights", cost: 150, url: "https://images.unsplash.com/photo-1540747737956-378724044282?q=80&w=2000" },
+            { id: "mcg", name: "Melbourne Cricket Ground (MCG)", cost: 400, url: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=2000" },
+            { id: "lords", name: "Lord's Cricket Ground London", cost: 750, url: "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?q=80&w=2000" }
+        ];
+
+        // Global State Variables
+        let state = {
+            coins: 0,
+            unlockedStadiums: ["default"],
+            activeStadium: "default",
+            config: {
+                userTeam: "India",
+                aiTeam: "Bangladesh",
+                format: "T20",
+                difficulty: "MEDIUM"
+            },
+            match: null
+        };
+
+        // Web Audio API context setup lazily initialized
+        let audioCtx = null;
+
+        /*************************************************************************
+         * 2. INITIALIZATION & BROWSER LOCALSTORAGE COUPLING
+         *************************************************************************/
+        window.addEventListener("DOMContentLoaded", () => {
+            loadProgress();
+            setupMusicEngine();
+            selectFormat("T20");
+            selectDifficulty("MEDIUM");
+            
+            // Allow clicking anywhere to unlock audio playback context bypass 
+            document.body.addEventListener("click", initAudioContext, { once: true });
+        });
+
+        function loadProgress() {
+            try {
+                const savedCoins = localStorage.getItem("strikezone_coins");
+                const savedStadiums = localStorage.getItem("strikezone_stadiums");
+                const savedActive = localStorage.getItem("strikezone_active_stadium");
+
+                if (savedCoins !== null) state.coins = parseInt(savedCoins, 10);
+                if (savedStadiums !== null) state.unlockedStadiums = JSON.parse(savedStadiums);
+                if (savedActive !== null) state.activeStadium = savedActive;
+            } catch (e) {
+                console.error("Local storage lookup failed safely.", e);
+            }
+            updateWalletDisplay();
+            applyStadiumBackground(state.activeStadium);
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem("strikezone_coins", state.coins);
+                localStorage.setItem("strikezone_stadiums", JSON.stringify(state.unlockedStadiums));
+                localStorage.setItem("strikezone_active_stadium", state.activeStadium);
+            } catch (e) {
+                console.error("Progress save failed safely.", e);
+            }
+            updateWalletDisplay();
+        }
+
+        function updateWalletDisplay() {
+            document.getElementById("global-coins").innerText = state.coins;
+        }
+
+        function applyStadiumBackground(id) {
+            const stadium = STADIUMS.find(s => s.id === id) || STADIUMS[0];
+            document.getElementById("stadium-bg").style.backgroundImage = `url('${stadium.url}')`;
+        }
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            // Auto start playing audio track seamlessly
+            const bgMusic = document.getElementById("bg-music");
+            bgMusic.play().then(() => {
+                togglePlayIcons(true);
+            }).catch(() => {
+                togglePlayIcons(false);
+            });
+        }
+
+        /*************************************************************************
+         * 3. SYNTHESIZED PROCEDURAL GAMEPLAY AUDIO EFFECTS (WEB AUDIO API)
+         *************************************************************************/
+        function playSynthSFX(type) {
+            if (!audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            
+            if (type === 'hit') {
+                // Short organic wood bat strike ping
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(80, now + 0.08);
+                
+                gain.gain.setValueAtTime(0.6, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } 
+            else if (type === 'wicket') {
+                // Harsh wooden impact followed by high frequency crash white noise representation
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(90, now);
+                osc.frequency.linearRampToValueAtTime(30, now + 0.15);
+                
+                gain.gain.setValueAtTime(0.8, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+        }
+
+        /*************************************************************************
+         * 4. BACKGROUND MUSIC WIDGET MECHANICS
+         *************************************************************************/
+        function setupMusicEngine() {
+            const bgMusic = document.getElementById("bg-music");
+            const toggleBtn = document.getElementById("audio-toggle-btn");
+            const volSlider = document.getElementById("bgm-volume");
+
+            bgMusic.volume = volSlider.value;
+
+            toggleBtn.addEventListener("click", () => {
+                initAudioContext();
+                if (bgMusic.paused) {
+                    bgMusic.play();
+                    togglePlayIcons(true);
+                } else {
+                    bgMusic.pause();
+                    togglePlayIcons(false);
+                }
+            });
+
+            volSlider.addEventListener("input", (e) => {
+                bgMusic.volume = e.target.value;
+            });
+        }
+
+        function togglePlayIcons(isPlaying) {
+            if (isPlaying) {
+                document.getElementById("play-icon").classList.add("hidden");
+                document.getElementById("pause-icon").classList.remove("hidden");
+            } else {
+                document.getElementById("play-icon").classList.remove("hidden");
+                document.getElementById("pause-icon").classList.add("hidden");
+            }
+        }
+
+        /*************************************************************************
+         * 5. TRANSITIONS, SCREEN CONTROL & FORM SETUPS
+         *************************************************************************/
+        function transitionTo(screenId) {
+            ["screen-home", "screen-setup", "screen-toss", "screen-gameplay", "screen-summary"].forEach(id => {
+                document.getElementById(id).classList.add("hidden");
+            });
+            document.getElementById(screenId).classList.remove("hidden");
+            window.scrollTo(0,0);
+        }
+
+        function selectFormat(fmt) {
+            state.config.format = fmt;
+            document.querySelectorAll(".format-btn").forEach(btn => btn.classList.remove("border-gold-500", "bg-emerald-900/60"));
+            document.getElementById("fmt-" + fmt).classList.add("border-gold-500", "bg-emerald-900/60");
+        }
+
+        function selectDifficulty(diff) {
+            state.config.difficulty = diff;
+            document.querySelectorAll(".diff-btn").forEach(btn => btn.classList.remove("border-gold-500", "border-red-500", "bg-emerald-950"));
+            const activeBtn = document.getElementById("diff-" + diff);
+            if (diff === 'HARD') {
+                activeBtn.classList.add("border-red-500", "bg-emerald-950");
+            } else {
+                activeBtn.classList.add("border-gold-500", "bg-emerald-950");
+            }
+        }
+
+        /*************************************************************************
+         * 6. THE TOSS ENGINE LOGIC
+         *************************************************************************/
+        function startTossPhase() {
+            state.config.userTeam = document.getElementById("user-team-select").value;
+            state.config.aiTeam = document.getElementById("ai-team-select").value;
+            
+            if (state.config.userTeam === state.config.aiTeam) {
+                alert("Please select different squads for a competitive match simulation!");
+                return;
+            }
+
+            // Reset toss UI element states
+            document.getElementById("toss-choice-container").classList.remove("hidden");
+            document.getElementById("toss-decision-container").classList.add("hidden");
+            document.getElementById("toss-ai-continue").classList.add("hidden");
+            document.getElementById("toss-decision-actions").classList.add("hidden");
+
+            transitionTo("screen-toss");
+        }
+
+        function executeToss(userCall) {
+            document.getElementById("toss-choice-container").classList.add("hidden");
+            const coin = document.getElementById("visual-coin");
+            
+            // Trigger 3D rotation animation effect simulation
+            coin.style.transform = "rotateY(1080deg) scale(1.1)";
+            
+            setTimeout(() => {
+                coin.style.transform = "rotateY(0deg) scale(1)";
+                const options = ["Heads", "Tails"];
+                const flipResult = options[Math.floor(Math.random() * 2)];
+                const userWon = (userCall === flipResult);
+
+                document.getElementById("toss-decision-container").classList.remove("hidden");
+                const textNode = document.getElementById("toss-result-text");
+
+                // Instantiate initial match architecture model object
+                initializeMatchStructure();
+
+                if (userWon) {
+                    textNode.innerText = `The coin landed on ${flipResult.toUpperCase()}! You have won the toss. Choose your match stance:`;
+                    document.getElementById("toss-decision-actions").classList.remove("hidden");
+                } else {
+                    const aiChoice = Math.random() > 0.5 ? "Bat" : "Bowl";
+                    textNode.innerText = `The coin landed on ${flipResult.toUpperCase()}. ${state.config.aiTeam} won the toss and elected to ${aiChoice.toUpperCase()} first.`;
+                    document.getElementById("toss-ai-continue").classList.remove("hidden");
+                    
+                    // Assign stance base mapping configurations 
+                    applyTossDecision(aiChoice === "Bat" ? "AI" : "USER");
+                }
+            }, 1000);
+        }
+
+        function chooseTossAction(action) {
+            applyTossDecision(action === "Bat" ? "USER" : "AI");
+            startMatchGameplay();
+        }
+
+        function applyTossDecision(battingFirstTeam) {
+            if (state.config.format === "TEST") {
+                // Test Match Setup tracking sequence matrix arrays
+                state.match.inningsOrder = [
+                    battingFirstTeam, 
+                    (battingFirstTeam === "USER" ? "AI" : "USER"),
+                    "PENDING", // Innings 3 calculated dynamically via follow-on checks
+                    "PENDING"  // Innings 4
+                ];
+            } else {
+                // Limited Overs simple 2 Innings structural assignment
+                state.match.inningsOrder = [battingFirstTeam, (battingFirstTeam === "USER" ? "AI" : "USER")];
+            }
+            state.match.currentInningsIndex = 0;
+        }
+
+        /*************************************************************************
+         * 7. ADVANCED SIMULATION ENGINE STATE MACHINE & LOGIC
+         *************************************************************************/
+        function initializeMatchStructure() {
+            let maxOvers = 2;
+            if (state.config.format === "ODI") maxOvers = 5;
+            if (state.config.format === "TEST") maxOvers = 9999; // Driven purely via wickets/declarations
+
+            state.match = {
+                format: state.config.format,
+                difficulty: state.config.difficulty,
+                maxOvers: maxOvers,
+                currentInningsIndex: 0,
+                inningsOrder: [],
+                // Comprehensive stats data bank
+                inningsData: {},
+                // Active status pointers
+                strikerIndex: 0,
+                nonStrikerIndex: 1,
+                currentBowlerIndex: 10, // Starts from bottom of roster team lists
+                batsmanConfidence: 50, // Range 0-100 system feedback loops
+                currentOverBallsList: [],
+                testDay: 1,
+                testSession: 1,
+                totalBallsBowledInTest: 0,
+                matchCompletedFlag: false
+            };
+        }
+
+        function prepareInningsDataContainer(index, battingTeam) {
+            const roster = SQUADS[battingTeam === "USER" ? state.config.userTeam : state.config.aiTeam];
+            
+            // Map individual structural data blocks to avoid mutations
+            let playersStats = roster.map(name => ({
+                name: name,
+                runs: 0,
+                balls: 0,
+                isOut: false,
+                dismissal: "Not Out"
+            }));
+
+            let bowlingRoster = SQUADS[battingTeam === "USER" ? state.config.aiTeam : state.config.userTeam];
+            let bowlersStats = bowlingRoster.map(name => ({
+                name: name,
+                overs: 0,
+                balls: 0,
+                maidens: 0,
+                runs: 0,
+                wickets: 0
+            }));
+
+            state.match.inningsData[index] = {
+                battingTeam: battingTeam,
+                totalRuns: 0,
+                totalWickets: 0,
+                totalBalls: 0,
+                playerBatting: playersStats,
+                playerBowling: bowlersStats,
+                fallOfWickets: []
+            };
+        }
+
+        function startMatchGameplay() {
+            // Guarantee fresh data structures mapped to initial index parameters
+            prepareInningsDataContainer(state.match.currentInningsIndex, state.match.inningsOrder[state.match.currentInningsIndex]);
+            
+            // Point batting/bowling initial operational arrays
+            state.match.strikerIndex = 0;
+            state.match.nonStrikerIndex = 1;
+            state.match.currentBowlerIndex = 10;
+            state.match.batsmanConfidence = 50;
+            state.match.currentOverBallsList = [];
+
+            renderDashboardScoreboard();
+            configureInputInterfacePermissions();
+            
+            // Clear Broadcast Feed Log Panel area
+            document.getElementById("commentary-box").innerHTML = `<div class="text-gold-400 font-bold border-b border-emerald-900/40 pb-1 uppercase tracking-wider">--- Start of Innings ${state.match.currentInningsIndex + 1} ---</div>`;
+            
+            transitionTo("screen-gameplay");
+
+            // Kick off simulation sequence immediately if computer AI controls active delivery loop stance first
+            evaluateAndTriggerAISimulationCheck();
+        }
+
+        function configureInputInterfacePermissions() {
+            const activeInnings = state.match.inningsData[state.match.currentInningsIndex];
+            const badge = document.getElementById("gameplay-role-badge");
+            const batCtrl = document.getElementById("batting-controls");
+            const simBtn = document.getElementById("sim-ball-btn");
+
+            if (activeInnings.battingTeam === "USER") {
+                badge.innerText = "Your Turn: Batting";
+                badge.className = "px-4 py-1 bg-emerald-950 text-gold-400 font-bold tracking-widest text-xs rounded-full border border-emerald-800 uppercase";
+                batCtrl.classList.remove("hidden");
+                simBtn.classList.add("hidden");
+            } else {
+                badge.innerText = "Your Turn: Bowling (AI Batting)";
+                badge.className = "px-4 py-1 bg-black text-gray-400 font-bold tracking-widest text-xs rounded-full border border-gray-800 uppercase";
+                batCtrl.classList.add("hidden");
+                simBtn.classList.remove("hidden");
+            }
+        }
+
+        function evaluateAndTriggerAISimulationCheck() {
+            const activeInnings = state.match.inningsData[state.match.currentInningsIndex];
+            if (activeInnings.battingTeam === "AI" && !state.match.matchCompletedFlag) {
+                // Input automation controls can execute automatically or wait for button triggers
+                // For direct arcade control balance feeling, we allow users to click the simulation trigger button step-by-step
+            }
+        }
+
+        function triggerAISimulationBall() {
+            // AI tactical calculation matrix decision logic mapping 
+            const choices = ["defensive", "balanced", "aggressive", "loft"];
+            let aiShotChoice = "balanced";
+
+            // If low confidence or high wickets down, prioritize survival paths safely
+            if (state.match.batsmanConfidence < 35) {
+                aiShotChoice = Math.random() > 0.6 ? "defensive" : "balanced";
+            } else if (state.match.batsmanConfidence > 75) {
+                aiShotChoice = Math.random() > 0.4 ? "aggressive" : "loft";
+            } else {
+                aiShotChoice = choices[Math.floor(Math.random() * 3)]; // Pick randomly from safety modes
+            }
+
+            playDelivery(aiShotChoice);
+        }
+
+        /*************************************************************************
+         * 8. STATISTICAL RESOLUTION MATRICES (CORE LOGIC ENGINE)
+         *************************************************************************/
+        function playDelivery(userShotRiskType) {
+            if (state.match.matchCompletedFlag) return;
+
+            const activeInnings = state.match.inningsData[state.match.currentInningsIndex];
+            
+            // Multiplier vectors mapped straight from configurations
+            let difficultyWicketMultiplier = 1.0;
+            let difficultyRunReduction = 1.0;
+
+            if (state.match.difficulty === "EASY") {
+                difficultyWicketMultiplier = 0.5;
+                difficultyRunReduction = 1.3; // Gives user highly inflated run totals
+            } else if (state.match.difficulty === "HARD") {
+                difficultyWicketMultiplier = 2.4; // Drastically drops edge windows
+                difficultyRunReduction = 0.65;
+            }
+
+            // Tactical confidence modifiers
+            const currentConfidenceFactor = state.match.batsmanConfidence / 50.0; // scales efficiency around 1.0 baseline
+
+            // Probability Weights Base Arrays: [Dot, Single, Double, Three, Four, Six, Wicket]
+            let probabilities = [0.30, 0.40, 0.15, 0.02, 0.08, 0.02, 0.03]; // default baseline
+
+            if (userShotRiskType === 'defensive') {
+                probabilities = [0.60, 0.32, 0.06, 0.01, 0.01, 0.00, 0.005 * difficultyWicketMultiplier];
+            } else if (userShotRiskType === 'balanced') {
+                probabilities = [0.30, 0.45, 0.13, 0.02, 0.07, 0.01, 0.04 * difficultyWicketMultiplier];
+            } else if (userShotRiskType === 'aggressive') {
+                probabilities = [0.15, 0.25, 0.15, 0.02, 0.22, 0.11, 0.10 * difficultyWicketMultiplier];
+            } else if (userShotRiskType === 'loft') {
+                probabilities = [0.10, 0.10, 0.05, 0.01, 0.25, 0.30, 0.19 * difficultyWicketMultiplier];
+            }
+
+            // Readjust based on calculated confidence weights dynamically
+            if (currentConfidenceFactor > 1.2) {
+                // Boost boundary buckets slightly
+                probabilities[4] += 0.04;
+                probabilities[5] += 0.02;
+                probabilities[6] = Math.max(0.005, probabilities[6] - 0.01);
+            } else if (currentConfidenceFactor < 0.7) {
+                // Increase dot ball probabilities and wickets
+                probabilities[0] += 0.10;
+                probabilities[6] += 0.05;
+            }
+
+            // Execute weighted cumulative randomness sequence picker loop
+            const outcomeIndex = pickWeightedOutcome(probabilities);
+            const OutcomesMapping = ["DOT", "SINGLE", "DOUBLE", "THREE", "FOUR", "SIX", "WICKET"];
+            const realOutcome = OutcomesMapping[outcomeIndex];
+
+            // Core Execution State Handler Matrix Mutators
+            resolveBallOutcomeState(realOutcome, activeInnings, userShotRiskType);
+        }
+
+        function pickWeightedOutcome(arr) {
+            let sum = arr.reduce((a, b) => a + b, 0);
+            let rand = Math.random() * sum;
+            let cumulative = 0;
+            for (let i = 0; i < arr.length; i++) {
+                cumulative += arr[i];
+                if (rand <= cumulative) return i;
+            }
+            return arr.length - 1;
+        }
+
+        function resolveBallOutcomeState(outcome, innings, risk) {
+            let runsScored = 0;
+            let isWicket = false;
+            let commentaryString = "";
+
+            let striker = innings.playerBatting[state.match.strikerIndex];
+            let bowler = innings.playerBowling[state.match.currentBowlerIndex];
+
+            // Match current delivery configurations
+            innings.totalBalls++;
+            striker.balls++;
+            bowler.balls++;
+
+            // Process constraints tracking updates for Test matches 
+            if (state.match.format === "TEST") {
+                state.match.totalBallsBowledInTest++;
+                // Track sessions logic systems rules: 90 balls (15 overs) per session for swift web progression loop pacing
+                if (state.match.totalBallsBowledInTest % 90 === 0) {
+                    state.match.testSession++;
+                    if (state.match.testSession > 3) {
+                        state.match.testSession = 1;
+                        state.match.testDay++;
+                    }
+                    appendCommentaryLog(`⚡ SESSION COMPLETED. Advancing to Day ${state.match.testDay} | Session ${state.match.testSession}.`, "text-gold-500 font-bold");
+                }
+            }
+
+            switch(outcome) {
+                case "DOT":
+                    runsScored = 0;
+                    state.match.batsmanConfidence = Math.max(10, state.match.batsmanConfidence - 6); // Pressure increases
+                    commentaryString = `Excellent line from ${getShortName(bowler.name)}, dot ball pinned down.`;
+                    break;
+                case "SINGLE":
+                    runsScored = 1;
+                    state.match.batsmanConfidence = Math.min(100, state.match.batsmanConfidence + 2);
+                    commentaryString = `${getShortName(striker.name)} drops it down towards third-man for a quick single.`;
+                    break;
+                case "DOUBLE":
+                    runsScored = 2;
+                    state.match.batsmanConfidence = Math.min(100, state.match.batsmanConfidence + 4);
+                    commentaryString = `Crisp drive into the deep cover pockets. They hustle back hard for a couple.`;
+                    break;
+                case "THREE":
+                    runsScored = 3;
+                    state.match.batsmanConfidence = Math.min(100, state.match.batsmanConfidence + 5);
+                    commentaryString = `Superb placement, tracking all the way near the boundary boundary cushions. Running three.`;
+                    break;
+                case "FOUR":
+                    runsScored = 4;
+                    state.match.batsmanConfidence = Math.min(100, state.match.batsmanConfidence + 12);
+                    commentaryString = `CRACK! Beautifully timed. That speeds across the grass outfield for FOUR!`;
+                    playSynthSFX('hit');
+                    break;
+                case "SIX":
+                    runsScored = 6;
+                    state.match.batsmanConfidence = Math.min(100, state.match.batsmanConfidence + 20);
+                    commentaryString = `BOOM! Incredibly struck over mid-on. That's sailed high into the stadium decks for a massive SIX!`;
+                    playSynthSFX('hit');
+                    break;
+                case "WICKET":
+                    isWicket = true;
+                    state.match.batsmanConfidence = 50; // Reset for incoming new player structure mapping
+                    commentaryString = `OUT! Absolute catastrophe! ${getShortName(striker.name)} misjudged the delivery completely. Cleans him up!`;
+                    playSynthSFX('wicket');
+                    break;
+            }
+
+            // Apply calculated updates safely back inside data indices structures
+            if (!isWicket) {
+                innings.totalRuns += runsScored;
+                striker.runs += runsScored;
+                bowler.runs += runsScored;
+                state.match.currentOverBallsList.push(runsScored);
+            } else {
+                innings.totalWickets++;
+                striker.isOut = true;
+                const methods = ["Bowled", "Caught Out", "LBW", "Edge caught by Keeper"];
+                striker.dismissal = methods[Math.floor(Math.random() * methods.length)] + ` b. ${getShortName(bowler.name)}`;
+                bowler.wickets++;
+                state.match.currentOverBallsList.push("W");
+                
+                innings.fallOfWickets.push({
+                    wicketNum: innings.totalWickets,
+                    runs: innings.totalRuns,
+                    player: striker.name
+                });
+            }
+
+            // Log operational status reports into narrative array boxes
+            let formattedBallString = `[${Math.floor((innings.totalBalls - 1)/6)}.${((innings.totalBalls - 1)%6) + 1}]`;
+            appendCommentaryLog(`${formattedBallString} ${commentaryString}`, isWicket ? "text-red-400 font-bold" : (runsScored >= 4 ? "text-yellow-400 font-semibold" : "text-gray-200"));
+
+            // Check and process base rotation/swap positions states
+            if (runsScored % 2 === 1) {
+                swapBatsmenPointers();
+            }
+
+            // Process Over Completion logic operations boundary layers
+            if (innings.totalBalls % 6 === 0 && !isWicket) {
+                bowler.overs++;
+                appendCommentaryLog(`🔄 End of Over. Score: ${innings.totalRuns}/${innings.totalWickets}. Bowler swaps side.`, "text-emerald-400 italic");
+                swapBatsmenPointers(); // Over rotation switch rules tracking logic
+                state.match.currentOverBallsList = [];
+                
+                // Switch Bowler to alternate roster positions to simulate real play distributions maps
+                let currentTeamList = (innings.battingTeam === "USER") ? SQUADS[state.config.aiTeam] : SQUADS[state.config.userTeam];
+                state.match.currentBowlerIndex = 5 + Math.floor(Math.random() * 6); // Select a bowler index from 5 to 10
+            } else if (innings.totalBalls % 6 === 0 && isWicket) {
+                bowler.overs++;
+            }
+
+            // Resolve incoming batsman substitution allocations if wickets drop down
+            if (isWicket && innings.totalWickets < 10) {
+                let nextAvailablePlayerIndex = Math.max(state.match.strikerIndex, state.match.nonStrikerIndex) + 1;
+                // Double verify alignment boundaries bounds safety checks
+                while (nextAvailablePlayerIndex < 11 && innings.playerBatting[nextAvailablePlayerIndex].isOut) {
+                    nextAvailablePlayerIndex++;
+                }
+                
+                if (nextAvailablePlayerIndex < 11) {
+                    state.match.strikerIndex = nextAvailablePlayerIndex;
+                    appendCommentaryLog(`🏏 Incoming Batsman: ${innings.playerBatting[nextAvailablePlayerIndex].name}.`, "text-gold-400 font-medium");
+                }
+            }
+
+            // Core Check Match System Loop Constraints Updates Matrix Evaluator
+            evaluateMatchInningsBoundaryConditions();
+        }
+
+        function swapBatsmenPointers() {
+            let temp = state.match.strikerIndex;
+            state.match.strikerIndex = state.match.nonStrikerIndex;
+            state.match.nonStrikerIndex = temp;
+        }
+
+        function getShortName(fullName) {
+            if(!fullName) return "Player";
+            let parts = fullName.split(" ");
+            return parts.length > 1 ? parts[0][0] + ". " + parts[parts.length - 1] : fullName;
+        }
+
+        function appendCommentaryLog(text, className) {
+            const box = document.getElementById("commentary-box");
+            const div = document.createElement("div");
+            div.className = className + " pb-1 border-b border-white/5 animate-fadeIn";
+            div.innerHTML = text;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight; // Keep view focused downward
+        }
+
+        /*************************************************************************
+         * 9. COMPREHENSIVE MULTI-FORMAT FINITE STATE INNINGS INTERCEPTOR
+         *************************************************************************/
+        function evaluateMatchInningsBoundaryConditions() {
+            const currentInnings = state.match.inningsData[state.match.currentInningsIndex];
+            let terminateInningsFlag = false;
+
+            // Condition Check A: All out
+            if (currentInnings.totalWickets >= 10) {
+                terminateInningsFlag = true;
+                appendCommentaryLog(`🚨 ALL OUT! The innings has come to a close.`, "text-red-500 font-black");
+            }
+
+            // Condition Check B: Maximum Overs reached (Limited Overs match profiles type config checks)
+            if (state.match.format !== "TEST" && currentInnings.totalBalls >= (state.match.maxOvers * 6)) {
+                terminateInningsFlag = true;
+                appendCommentaryLog(`🏁 OVERS COMPLETED. Innings concluded via structural match length rules.`, "text-gold-500 font-black");
+            }
+
+            // Condition Check C: Target chased down successfully (Second innings onwards constraints validation metrics)
+            if (state.match.format !== "TEST" && state.match.currentInningsIndex === 1) {
+                const target = state.match.inningsData[0].totalRuns + 1;
+                if (currentInnings.totalRuns >= target) {
+                    terminateInningsFlag = true;
+                }
+            }
+
+            // TEST MATCH SPECIFIC DEEP MULTI-INNINGS FLOW ARCHITECTURE INTERCEPT MATRIX
+            if (state.match.format === "TEST") {
+                // Check if maximum structural test constraints are violated (Day 5 runtime thresholds expired)
+                if (state.match.testDay > 5) {
+                    concludeMatchGameSystem("DRAW_TIME_EXPIRED");
+                    return;
+                }
+
+                // In 4th Innings (Final execution boundary tracking parameters loop)
+                if (state.match.currentInningsIndex === 3) {
+                    let targetTestRuns = calculateCumulativeTargetNeededForFourthInningsTest();
+                    if (currentInnings.totalRuns >= targetTestRuns) {
+                        concludeMatchGameSystem("INNINGS_4_CHASE_COMPLETE");
+                        return;
+                    }
+                    if (currentInnings.totalWickets >= 10) {
+                        concludeMatchGameSystem("INNINGS_4_ALL_OUT_TRACK");
+                        return;
+                    }
+                }
+            }
+
+            // Process Innings Shifts routing tables 
+            if (terminateInningsFlag) {
+                if (state.match.format !== "TEST") {
+                    if (state.match.currentInningsIndex === 0) {
+                        // Advance directly towards second innings chase sequence allocation rules
+                        state.match.currentInningsIndex = 1;
+                        appendCommentaryLog(`🎯 TARGET ACQUIRED: ${currentInnings.totalRuns + 1} runs required to win from ${state.match.maxOvers} overs.`, "text-yellow-400 font-bold text-base");
+                        setTimeout(() => {
+                            startMatchGameplay();
+                        }, 2500);
+                    } else {
+                        // Limited overs structure finished fully
+                        concludeMatchGameSystem("LIMITED_OVERS_COMPLETE");
+                    }
+                } else {
+                    // Complex Test Match transition tracking matrix pipelines
+                    resolveTestMatchInningsSplitTransitions();
+                }
+            } else {
+                // Match flows forward cleanly, keep updating live telemetry fields displays 
+                renderDashboardScoreboard();
+                configureInputInterfacePermissions();
+                evaluateAndTriggerAISimulationCheck();
+            }
+        }
+
+        function calculateCumulativeTargetNeededForFourthInningsTest() {
+            // Evaluates exact total run requirements needed based on who batted when across configurations records maps
+            let firstBattedTeam = state.match.inningsOrder[0];
+            let runsTeamA = 0;
+            let runsTeamB = 0;
+
+            for (let i = 0; i < 4; i++) {
+                if (!state.match.inningsData[i]) continue;
+                if (state.match.inningsOrder[i] === firstBattedTeam) {
+                    runsTeamA += state.match.inningsData[i].totalRuns;
+                } else {
+                    runsTeamB += state.match.inningsData[i].totalRuns;
+                }
+            }
+
+            // Returns difference dynamically mapping targeting thresholds rules definitions
+            if (state.match.inningsOrder[3] === firstBattedTeam) {
+                return (runsTeamB - runsTeamA) + 1;
+            } else {
+                return (runsTeamA - runsTeamB) + 1;
+            }
+        }
+
+        function resolveTestMatchInningsSplitTransitions() {
+            let currIdx = state.match.currentInningsIndex;
+            
+            if (currIdx === 0) {
+                // Innings 1 over -> Advance directly towards Innings 2 
+                state.match.currentInningsIndex = 1;
+                appendCommentaryLog(`🏏 Transitioning cleanly into Innings 2. ${state.match.inningsOrder[1]} walks out onto the pitch line to bat.`, "text-gold-400 font-bold");
+                setTimeout(() => startMatchGameplay(), 3000);
+            } 
+            else if (currIdx === 1) {
+                // Innings 2 over -> Critical: Check structural requirements for Follow-on rules vectors allocations!
+                let runsInns1 = state.match.inningsData[0].totalRuns;
+                let runsInns2 = state.match.inningsData[1].totalRuns;
+                let deficit = runsInns1 - runsInns2;
+
+                if (deficit >= 150) { // Standard test rules threshold adapted for hyper web pace gameplay simulation
+                    // AI or user choices checking matrix algorithm for enforcing Follow-on rules mappings
+                    let teamToFollowOn = state.match.inningsOrder[1];
+                    appendCommentaryLog(`⚠️ FOLLOW-ON ENFORCED! ${teamToFollowOn} trails by a huge margin of ${deficit} runs and must bat consecutively again.`, "text-red-400 font-black");
+                    
+                    state.match.inningsOrder[2] = teamToFollowOn;
+                    state.match.inningsOrder[3] = state.match.inningsOrder[0];
+                } else {
+                    // Standard normal sequence path alignment rules configurations
+                    state.match.inningsOrder[2] = state.match.inningsOrder[0];
+                    state.match.inningsOrder[3] = state.match.inningsOrder[1];
+                }
+
+                state.match.currentInningsIndex = 2;
+                setTimeout(() => startMatchGameplay(), 3000);
+            } 
+            else if (currIdx === 2) {
+                // Innings 3 over -> Setup final dynamic targeting sequence bounds constraints for Innings 4 path tracking matrix
+                state.match.currentInningsIndex = 3;
+                appendCommentaryLog(`🔥 CRITICAL DECIDING INNINGS 4: Final fourth innings chase engine initiated now.`, "text-gold-400 font-black");
+                setTimeout(() => startMatchGameplay(), 3000);
+            }
+            else if (currIdx === 3) {
+                concludeMatchGameSystem("TEST_DETERMINED_FALLOUT");
+            }
+        }
+
+        /*************************************************************************
+         * 10. REAL-TIME RENDERER (DOM HUD SYNCHRONIZER)
+         *************************************************************************/
+        function renderDashboardScoreboard() {
+            if (!state.match) return;
+
+            const activeInnings = state.match.inningsData[state.match.currentInningsIndex];
+            
+            document.getElementById("scoreboard-format").innerText = state.match.format;
+            document.getElementById("scoreboard-difficulty").innerText = state.match.difficulty;
+            
+            // Build dynamic text banner displaying current teams
+            let battingTeamRealName = (activeInnings.battingTeam === "USER") ? state.config.userTeam : state.config.aiTeam;
+            let bowlingTeamRealName = (activeInnings.battingTeam === "USER") ? state.config.aiTeam : state.config.userTeam;
+            document.getElementById("scoreboard-team-names").innerText = `${battingTeamRealName.toUpperCase()} INNINGS`;
+
+            // Assign numerical parameters to panel text
+            document.getElementById("sb-runs").innerText = activeInnings.totalRuns;
+            document.getElementById("sb-wickets").innerText = activeInnings.totalWickets;
+            
+            let oversComputedFloat = `${Math.floor(activeInnings.totalBalls / 6)}.${activeInnings.totalBalls % 6}`;
+            document.getElementById("sb-overs").innerText = oversComputedFloat;
+            document.getElementById("sb-max-overs").innerText = (state.match.format === "TEST") ? "∞" : state.match.maxOvers;
+
+            // Render Dynamic Targets Logic text fields on HUD
+            const targetTextNode = document.getElementById("scoreboard-target-text");
+            if (state.match.format !== "TEST") {
+                if (state.match.currentInningsIndex === 1) {
+                    let needed = (state.match.inningsData[0].totalRuns + 1) - activeInnings.totalRuns;
+                    let remaining = (state.match.maxOvers * 6) - activeInnings.totalBalls;
+                    targetTextNode.innerText = `Required: ${needed} runs from ${remaining} deliveries remaining.`;
+                } else {
+                    targetTextNode.innerText = `Setting baseline score in Innings 1...`;
+                }
+                document.getElementById("scoreboard-test-details").classList.add("hidden");
+            } else {
+                // Test specific telemetry rendering overlays active components configuration tags
+                document.getElementById("scoreboard-test-details").classList.remove("hidden");
+                document.getElementById("scoreboard-test-details").innerText = `Day ${state.match.testDay} | Session ${state.match.testSession} | Innings ${state.match.currentInningsIndex + 1}/4`;
+                
+                if (state.match.currentInningsIndex === 3) {
+                    let reqTest = calculateCumulativeTargetNeededForFourthInningsTest() - activeInnings.totalRuns;
+                    targetTextNode.innerText = `Target Check: ${Math.max(0, reqTest)} runs needed to win Test Match.`;
+                } else {
+                    targetTextNode.innerText = `Accumulating aggregate match run safety margins.`;
+                }
+            }
+
+            // Map Batsmen data lines safely down to sub-DOM components elements
+            let strikerObj = activeInnings.playerBatting[state.match.strikerIndex];
+            let nonStrikerObj = activeInnings.playerBatting[state.match.nonStrikerIndex];
+
+            if (strikerObj) {
+                document.getElementById("sb-striker-name").innerText = strikerObj.name;
+                document.getElementById("sb-striker-runs").innerText = strikerObj.runs;
+                document.getElementById("sb-striker-balls").innerText = strikerObj.balls;
+                // Render confidence graphical tracking progress bar indicator matrix element 
+                document.getElementById("sb-striker-conf-bar").style.width = `${state.match.batsmanConfidence}%`;
+            }
+            if (nonStrikerObj) {
+                document.getElementById("sb-nonstriker-name").innerText = nonStrikerObj.name;
+                document.getElementById("sb-nonstriker-runs").innerText = nonStrikerObj.runs;
+                document.getElementById("sb-nonstriker-balls").innerText = nonStrikerObj.balls;
+            }
+
+            // Bowler info updates synchronization algorithms mapping sequence
+            let bowlerObj = activeInnings.playerBowling[state.match.currentBowlerIndex];
+            if (bowlerObj) {
+                document.getElementById("sb-bowler-name").innerText = bowlerObj.name;
+                document.getElementById("sb-bowler-stats").innerText = `${bowlerObj.overs}.${bowlerObj.balls % 6} - ${bowlerObj.maidens} - ${bowlerObj.runs} - ${bowlerObj.wickets}`;
+            }
+
+            // Render live over-ball circle vectors icons tracking layouts
+            const overBox = document.getElementById("current-over-balls");
+            overBox.innerHTML = "";
+            state.match.currentOverBallsList.forEach(b => {
+                let span = document.createElement("span");
+                span.className = "w-5 h-5 flex items-center justify-center rounded-full font-bold text-[9px] border text-center transition shadow-sm ";
+                if (b === 'W') {
+                    span.className += "bg-red-600 border-red-500 text-white animate-bounce";
+                    span.innerText = "W";
+                } else if (b === 4 || b === 6) {
+                    span.className += "bg-gold-500 border-gold-400 text-emerald-950 scale-105";
+                    span.innerText = b;
+                } else {
+                    span.className += "bg-gray-800 border-gray-700 text-gray-300";
+                    span.innerText = b;
+                }
+                overBox.appendChild(span);
+            });
+        }
+
+        /*************************************************************************
+         * 11. END OF MATCH CONCLUDING ENGINE & PROGRESSION GENERATOR
+         *************************************************************************/
+        function concludeMatchGameSystem(reasonCode) {
+            state.match.matchCompletedFlag = true;
+            
+            let matchVerdict = "Match Concluded.";
+            let earnedCoins = 50; // standard fallback line entry bounds parameter value base
+
+            // Calculate precise win outcomes across parameters matrix datasets 
+            if (state.match.format !== "TEST") {
+                let runsInns1 = state.match.inningsData[0].totalRuns;
+                let runsInns2 = state.match.inningsData[1].totalRuns;
+                let firstBattedTeamName = (state.match.inningsOrder[0] === "USER") ? state.config.userTeam : state.config.aiTeam;
+                let secondBattedTeamName = (state.match.inningsOrder[1] === "USER") ? state.config.userTeam : state.config.aiTeam;
+
+                if (runsInns2 > runsInns1) {
+                    matchVerdict = `${secondBattedTeamName} won by ${10 - state.match.inningsData[1].totalWickets} wickets!`;
+                    if (state.match.inningsOrder[1] === "USER") earnedCoins = 120;
+                } else if (runsInns1 > runsInns2) {
+                    matchVerdict = `${firstBattedTeamName} won by ${runsInns1 - runsInns2} runs!`;
+                    if (state.match.inningsOrder[0] === "USER") earnedCoins = 120;
+                } else {
+                    matchVerdict = `The match concluded in an absolute thrilling TIE!`;
+                    earnedCoins = 75;
+                }
+            } else {
+                // Test Match algorithmic verdict resolver pipelines
+                let teamA = state.match.inningsOrder[0];
+                let teamB = state.match.inningsOrder[1];
+                let nameA = (teamA === "USER") ? state.config.userTeam : state.config.aiTeam;
+                let nameB = (teamB === "USER") ? state.config.userTeam : state.config.aiTeam;
+
+                if (reasonCode === "DRAW_TIME_EXPIRED") {
+                    matchVerdict = `TEST MATCH DRAWN! Time constraints expired after 5 full days of play.`;
+                    earnedCoins = 40;
+                } else {
+                    let totalA = 0; let totalB = 0;
+                    for (let i=0; i<4; i++){
+                        if(!state.match.inningsData[i]) continue;
+                        if(state.match.inningsOrder[i] === teamA) totalA += state.match.inningsData[i].totalRuns;
+                        else totalB += state.match.inningsData[i].totalRuns;
+                    }
+
+                    if (totalA > totalB && state.match.inningsData[3]) {
+                        matchVerdict = `${nameA} won the Test Match by ${totalA - totalB} runs!`;
+                        if (teamA === "USER") earnedCoins = 250;
+                    } else if (totalB > totalA && state.match.inningsData[3]) {
+                        matchVerdict = `${nameB} won the Test Match by ${10 - state.match.inningsData[3].totalWickets} wickets!`;
+                        if (teamB === "USER") earnedCoins = 250;
+                    } else {
+                        matchVerdict = `Test match concluded.`;
+                    }
+                }
+            }
+
+            // Implement the explicit Difficulty Triple Rewards rules modifier layer requested
+            if (state.config.difficulty === "HARD") {
+                earnedCoins = earnedCoins * 3;
+            }
+
+            // Commit state mutations to local storage components securely
+            state.coins += earnedCoins;
+            saveProgress();
+
+            // Populate Match Summary Panels interfaces elements text areas
+            document.getElementById("summary-verdict-text").innerText = matchVerdict.toUpperCase();
+            document.getElementById("summary-coins-gained").innerText = `+${earnedCoins} SC`;
+
+            const rowsBox = document.getElementById("summary-innings-rows");
+            rowsBox.innerHTML = "";
+            
+            Object.keys(state.match.inningsData).forEach(idx => {
+                const data = state.match.inningsData[idx];
+                let tName = (data.battingTeam === "USER") ? state.config.userTeam : state.config.aiTeam;
+                let div = document.createElement("div");
+                div.className = "flex justify-between items-center text-sm border-b border-gray-800 pb-1";
+                div.innerHTML = `<span class="text-white font-medium">Innings ${parseInt(idx)+1}: ${tName}</span>
+                                 <span class="text-gold-400 font-bold">${data.totalRuns}/${data.totalWickets} <span class="text-xs font-normal text-gray-400">(${Math.floor(data.totalBalls/6)}.${data.totalBalls%6} ov)</span></span>`;
+                rowsBox.appendChild(div);
+            });
+
+            transitionTo("screen-summary");
+        }
+
+        /*************************************************************************
+         * 12. HIGH ACCURACY PREMIUM SHOP INTERFACES GENERATORS
+         *************************************************************************/
+        function openShop() {
+            const container = document.getElementById("shop-items-container");
+            container.innerHTML = ""; // Wipe container layer clean
+
+            STADIUMS.forEach(stadium => {
+                let isUnlocked = state.unlockedStadiums.includes(stadium.id);
+                let isActive = state.activeStadium === stadium.id;
+
+                let buttonMarkup = "";
+                if (isActive) {
+                    buttonMarkup = `<span class="px-4 py-2 bg-emerald-800 text-gold-400 font-bold rounded-lg text-xs uppercase tracking-wider border border-gold-500">Active Venue</span>`;
+                } else if (isUnlocked) {
+                    buttonMarkup = `<button onclick="equipStadium('${stadium.id}')" class="px-4 py-2 bg-emerald-950 text-white hover:bg-emerald-900 border border-emerald-700 rounded-lg text-xs font-bold uppercase tracking-wide transition">Equip Arena</button>`;
+                } else {
+                    buttonMarkup = `<button onclick="buyStadium('${stadium.id}', ${stadium.cost})" class="px-4 py-2 bg-gold-500 hover:bg-gold-600 text-emerald-950 font-black rounded-lg text-xs uppercase tracking-wide transition shadow-md">Buy: ${stadium.cost} SC</button>`;
+                }
+
+                let card = document.createElement("div");
+                card.className = "bg-emerald-950/40 border border-emerald-900 rounded-xl p-4 flex flex-col justify-between items-start space-y-4 shadow-md relative overflow-hidden backdrop-blur-md";
+                card.innerHTML = `
+                    <div class="w-full">
+                        <h4 class="text-lg font-bold text-white tracking-wide">${stadium.name}</h4>
+                        <p class="text-xs text-gray-400 mt-1">Immersive environment atmospheric asset override layers configurations maps.</p>
+                    </div>
+                    <div class="w-full flex justify-between items-center pt-2 border-t border-emerald-900/40">
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-gold-400">Premium Venue Pack</span>
+                        ${buttonMarkup}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            document.getElementById("shop-modal").classList.remove("hidden");
+        }
+
+        function closeShop() {
+            document.getElementById("shop-modal").classList.add("hidden");
+        }
+
+        function equipStadium(id) {
+            state.activeStadium = id;
+            saveProgress();
+            applyStadiumBackground(id);
+            openShop(); // Refresh rendering matrices displays
+        }
+
+        function buyStadium(id, cost) {
+            if (state.coins >= cost) {
+                state.coins -= cost;
+                state.unlockedStadiums.push(id);
+                state.activeStadium = id;
+                saveProgress();
+                applyStadiumBackground(id);
+                openShop();
+            } else {
+                alert("Insufficient StrikeCoins! Win matches on higher difficulties to accumulate balance.");
+            }
+        }
+    </script>
+</body>
+</html>
